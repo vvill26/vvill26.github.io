@@ -1,0 +1,55 @@
+---
+layout: none
+title: "LPU+ calculator · Where should the next token run?"
+date: 2026-12-20 00:00:00 +0800
+permalink: /2026/12/lpu-plus/
+long_read: /2026/12/lpu-plus/article/
+lang: en
+description: "Try three sliders to see when GPUs should run everything, offload decode or send only the feed-forward layers to LPU+."
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Try three sliders to see when GPUs should run everything, offload decode or send only the feed-forward layers to LPU+.">
+<title>LPU+ calculator · Where should the next token run? · Will’s Notes</title>
+<link rel="canonical" href="https://vvill26.github.io/2026/12/lpu-plus/">
+<link rel="alternate" hreflang="en" href="https://vvill26.github.io/2026/12/lpu-plus/">
+<link rel="alternate" hreflang="zh" href="https://vvill26.github.io/zh/2026/12/lpu-plus/">
+<link rel="stylesheet" href="/assets/lpu-plus/quick.css">
+</head>
+<body><main>
+<header><a href="/">~/will-notes</a><span>/ lpu+</span>
+<nav><a href="./article/">The article ↗</a><a id="other" href="/zh/2026/12/lpu-plus/" lang="zh">中文</a></nav></header>
+<div class="intro"><div class="eyebrow">LPU+  /  Interactive experiment</div>
+<h1>Where should the next token run?</h1>
+<p>Same model, same chips. Move a slider to see which setup meets the deadlines at the lowest cost.</p></div>
+<div class="board">
+<section class="controls">
+<div class="cap"><h2>Your workload</h2><button id="reset">↺ Reset</button></div>
+<div class="setup"><label for="gap">Time allowed for token two</label><output for="gap" id="v-gap">15 ms</output>
+<input id="gap" type="range" min="1" max="15" step="1" value="15" aria-describedby="g1">
+<div class="hint" id="g1">From the first token to the second<button data-which="gap" data-to="3">Try 3 ms</button></div></div>
+<div class="setup"><label for="rtt">Link setup per round trip</label><output for="rtt" id="v-rtt">3 µs</output>
+<input id="rtt" type="range" min="1" max="10" step="0.5" value="3" aria-describedby="g2">
+<div class="hint" id="g2">61 trips for feed-forward layers<button data-which="rtt" data-to="8">Try 8 µs</button></div></div>
+<div class="setup"><label for="hit">Prompt already cached</label><output for="hit" id="v-hit">80%</output>
+<input id="hit" type="range" min="60" max="95" step="1" value="80" aria-describedby="g3">
+<div class="hint" id="g3"><span id="fresh"></span><button data-which="hit" data-to="95">Try 95%</button></div></div>
+</section>
+<section class="results" aria-live="polite" aria-atomic="true">
+<div class="cap"><h2>Lowest cost</h2><span>Relative cost / hour</span></div>
+<div class="big"><strong id="choice"></strong><b id="cost"></b></div>
+<p id="explain"></p>
+<div id="rows"></div>
+</section></div>
+<div class="small"><p>DeepSeek V4-Pro · 80k in / 600 out · 20 requests/s · mean first token ≤ 400 ms · ≥ 1,000 tokens/s per user after token two.</p>
+<p>Assumed rates and costs. Per group, 8 GPUs cost 1 unit/h, 1,536 LPU+ chips cost 1.14. <a href="./article/#section-4-12">Hardware check ↗</a></p></div>
+<footer><a href="./article/">Read the derivation <small>· 59–73 min</small> →</a>
+<a class="paper" href="./article/#ship">What SHIP showed</a>
+<a id="full" href="./article/#calculator">Full calculator</a></footer>
+<noscript>Enable JavaScript to run the calculator. The full derivation is available above.</noscript>
+</main>
+<script src="/assets/lpu-plus/model.js"></script><script src="/assets/lpu-plus/quick.js"></script>
+</body></html>

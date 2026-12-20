@@ -1,0 +1,55 @@
+---
+layout: none
+title: "LPU+ 计算器 · 下一个 token，交给谁算？"
+date: 2026-12-20 00:00:00 +0800
+permalink: /zh/2026/12/lpu-plus/
+long_read: /zh/2026/12/lpu-plus/article/
+lang: zh
+description: "动三个滑块，看看是让 GPU 独立算、把解码交给 LPU+，还是只把前馈层交出去。"
+---
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="动三个滑块，看看是让 GPU 独立算、把解码交给 LPU+，还是只把前馈层交出去。">
+<title>LPU+ 计算器 · 下一个 token，交给谁算？ · Will’s Notes</title>
+<link rel="canonical" href="https://vvill26.github.io/zh/2026/12/lpu-plus/">
+<link rel="alternate" hreflang="en" href="https://vvill26.github.io/2026/12/lpu-plus/">
+<link rel="alternate" hreflang="zh" href="https://vvill26.github.io/zh/2026/12/lpu-plus/">
+<link rel="stylesheet" href="/assets/lpu-plus/quick.css">
+</head>
+<body><main>
+<header><a href="/">~/will-notes</a><span>/ lpu+</span>
+<nav><a href="./article/">深度长文 ↗</a><a id="other" href="/2026/12/lpu-plus/" lang="en">English</a></nav></header>
+<div class="intro"><div class="eyebrow">LPU+  /  交互实验</div>
+<h1>下一个 token，交给谁算？</h1>
+<p>模型和芯片都不变。拖动滑块，看看哪种方案能按时交卷，花费还最少。</p></div>
+<div class="board">
+<section class="controls">
+<div class="cap"><h2>试着调一调</h2><button id="reset">↺ 重置</button></div>
+<div class="setup"><label for="gap">第一、二个 token 的最大间隔</label><output for="gap" id="v-gap">15 ms</output>
+<input id="gap" type="range" min="1" max="15" step="1" value="15" aria-describedby="g1">
+<div class="hint" id="g1">从第一个 token 到第二个<button data-which="gap" data-to="3">试试 3 ms</button></div></div>
+<div class="setup"><label for="rtt">每次往返的启动开销</label><output for="rtt" id="v-rtt">3 µs</output>
+<input id="rtt" type="range" min="1" max="10" step="0.5" value="3" aria-describedby="g2">
+<div class="hint" id="g2">只拆前馈层，每步要付 61 次<button data-which="rtt" data-to="8">试试 8 µs</button></div></div>
+<div class="setup"><label for="hit">已缓存的输入占比</label><output for="hit" id="v-hit">80%</output>
+<input id="hit" type="range" min="60" max="95" step="1" value="80" aria-describedby="g3">
+<div class="hint" id="g3"><span id="fresh"></span><button data-which="hit" data-to="95">试试 95%</button></div></div>
+</section>
+<section class="results" aria-live="polite" aria-atomic="true">
+<div class="cap"><h2>成本最低的方案</h2><span>每小时相对成本</span></div>
+<div class="big"><strong id="choice"></strong><b id="cost"></b></div>
+<p id="explain"></p>
+<div id="rows"></div>
+</section></div>
+<div class="small"><p>V4-Pro · 8 万入 / 600 出 · 20 请求/秒 · 平均首字 ≤ 400 ms · 第二个 token 后每人每秒至少 1,000 个 token。</p>
+<p>速度和成本均为假设。每组 8 张 GPU，每小时 1 单位。每组 1,536 颗 LPU+，每小时 1.14 单位。<a href="./article/#section-4-12">核对硬件假设 ↗</a></p></div>
+<footer><a href="./article/">阅读全文 <small>· 126–140 分钟</small> →</a>
+<a class="paper" href="./article/#ship">读懂 SHIP</a>
+<a id="full" href="./article/#calculator">完整计算器</a></footer>
+<noscript>请启用 JavaScript 试算。也可以直接阅读上面的长文。</noscript>
+</main>
+<script src="/assets/lpu-plus/model.js"></script><script src="/assets/lpu-plus/quick.js"></script>
+</body></html>

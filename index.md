@@ -37,6 +37,9 @@ layout: default
       <div>
         <a class="t" href="{{ p.url | relative_url }}">{% if p.series %}{% assign sp = p.series | split: "(" %}{% assign sname = sp.first | strip %}{% assign snum = sp.last | remove: ")" %}<span class="tag" title="{{ sname }}">[{{ sname }} {{ snum }}]</span> {% endif %}{{ p.title }}</a>
         {% if zh %}<a class="zt" href="{{ zh.url | relative_url }}">{{ zh.title }}</a>{% endif %}
+        {% if p.long_read %}
+        <div class="c term-pd"><a href="{{ p.long_read | relative_url }}">Full derivation</a>{% if zh.long_read %} · <a href="{{ zh.long_read | relative_url }}">中文长文</a>{% endif %}</div>
+        {% endif %}
       </div>
     </div>
   {% endfor %}
