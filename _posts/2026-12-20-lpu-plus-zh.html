@@ -1,6 +1,6 @@
 ---
 layout: none
-title: "LPU+ 计算器 · 下一个 token，交给谁算？"
+title: "LPU+ 计算器 · 解码时，哪些计算交给 LPU+？"
 date: 2026-12-20 00:00:00 +0800
 permalink: /zh/2026/12/lpu-plus/
 long_read: /zh/2026/12/lpu-plus/article/
@@ -13,7 +13,7 @@ description: "动三个滑块，看看是让 GPU 独立算、把解码交给 LPU
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="动三个滑块，看看是让 GPU 独立算、把解码交给 LPU+，还是只把前馈层交出去。">
-<title>LPU+ 计算器 · 下一个 token，交给谁算？ · Will’s Notes</title>
+<title>LPU+ 计算器 · 解码时，哪些计算交给 LPU+？ · Will’s Notes</title>
 <link rel="canonical" href="https://vvill26.github.io/zh/2026/12/lpu-plus/">
 <link rel="alternate" hreflang="en" href="https://vvill26.github.io/2026/12/lpu-plus/">
 <link rel="alternate" hreflang="zh" href="https://vvill26.github.io/zh/2026/12/lpu-plus/">
@@ -23,14 +23,14 @@ description: "动三个滑块，看看是让 GPU 独立算、把解码交给 LPU
 <header><a href="/">~/will-notes</a><span>/ lpu+</span>
 <nav><a href="./article/">深度长文 ↗</a><a id="other" href="/2026/12/lpu-plus/" lang="en">English</a></nav></header>
 <div class="intro"><div class="eyebrow">LPU+  /  交互实验</div>
-<h1>下一个 token，交给谁算？</h1>
-<p>模型和芯片都不变。拖动滑块，看看哪种方案能按时交卷，花费还最少。</p></div>
+<h1>解码时，哪些计算交给 LPU+？</h1>
+<p>全部交给 LPU+，只交出前馈层，还是都留给 GPU？拖动滑块比成本，点选一行看数据怎么走。</p></div>
 <div class="board">
 <section class="controls">
 <div class="cap"><h2>试着调一调</h2><button id="reset">↺ 重置</button></div>
 <div class="setup"><label for="gap">第一、二个 token 的最大间隔</label><output for="gap" id="v-gap">15 ms</output>
 <input id="gap" type="range" min="1" max="15" step="1" value="15" aria-describedby="g1">
-<div class="hint" id="g1">从第一个 token 到第二个<button data-which="gap" data-to="3">试试 3 ms</button></div></div>
+<div class="hint" id="g1">从第一个 token 算起，包含交接时间<button data-which="gap" data-to="3">试试 3 ms</button></div></div>
 <div class="setup"><label for="rtt">每次往返的启动开销</label><output for="rtt" id="v-rtt">3 µs</output>
 <input id="rtt" type="range" min="1" max="10" step="0.5" value="3" aria-describedby="g2">
 <div class="hint" id="g2">只拆前馈层，每步要付 61 次<button data-which="rtt" data-to="8">试试 8 µs</button></div></div>
@@ -38,12 +38,53 @@ description: "动三个滑块，看看是让 GPU 独立算、把解码交给 LPU
 <input id="hit" type="range" min="60" max="95" step="1" value="80" aria-describedby="g3">
 <div class="hint" id="g3"><span id="fresh"></span><button data-which="hit" data-to="95">试试 95%</button></div></div>
 </section>
-<section class="results" aria-live="polite" aria-atomic="true">
+<section class="results">
+<div aria-live="polite" aria-atomic="true">
 <div class="cap"><h2>成本最低的方案</h2><span>每小时相对成本</span></div>
 <div class="big"><strong id="choice"></strong><b id="cost"></b></div>
-<p id="explain"></p>
+<p id="explain"></p></div>
+<div id="map" role="group" aria-label="查看各方案的计算路径">
+<div class="map-head route">
+<span class="which">方案</span>
+<span class="prefill">预填充</span>
+<span class="decode">解码 · 61 层</span>
+<span class="prompt">读输入</span>
+<span class="attention">注意力 + KV</span>
+<span class="experts">前馈层</span>
+<span class="units">成本</span>
+</div>
 <div id="rows"></div>
+</div>
+<div id="trace" aria-live="polite" aria-atomic="true"><strong id="tracing"></strong> <span id="transfer"></span></div>
 </section></div>
+<div class="guide" id="stages">
+<div class="stage">
+<svg viewBox="0 0 74 54" aria-hidden="true">
+<path d="M8 5h31l9 9v31H8z" fill="var(--face)"/><path d="M39 5v9h9M14 15h17M14 21h25M14 27h15"/>
+<path d="M14 33h8v6h-8zM26 33h6v6h-6zM36 33h7v6h-7z" fill="currentColor"/>
+<path d="M49 26h15l-4-4m4 4-4 4"/><rect x="55" y="34" width="14" height="13" rx="2" fill="currentColor"/>
+</svg>
+<div><b>预填充 <span></span></b>GPU 读完输入，建好 KV 缓存，给出第一个 token。</div></div>
+<div class="stage">
+<svg viewBox="0 0 74 54" aria-hidden="true">
+<path d="M36 27L18 10M36 27H18M36 27L18 44M36 27h13" />
+<g fill="var(--face)"><rect x="4" y="5" width="16" height="10" rx="2"/><rect x="4" y="22" width="16" height="10" rx="2"/><rect x="4" y="39" width="16" height="10" rx="2"/></g>
+<path d="M7 10h10M7 44h10M20 27h26" stroke-width="2.8"/>
+<path d="M4 22h16v10H4z" fill="currentColor"/>
+<circle cx="54" cy="25" r="10" fill="var(--face)"/><path stroke-width="4" d="M61 33l8 8"/>
+<path d="M49 25h10m-5-5v10"/>
+</svg>
+<div><b>注意力 <span></span></b>每层都要查 KV 缓存，找出相关的上下文。</div></div>
+<div class="stage">
+<svg viewBox="0 0 74 54" aria-hidden="true">
+<path d="M9 27C23 27 19 9 30 9M44 9c13 0 8 18 21 18M9 27c14 0 10 18 21 18M44 45c13 0 8-18 21-18" />
+<path d="M9 27h56" stroke-dasharray="2 4" stroke="var(--sub)"/>
+<g fill="var(--face)"><circle cx="8" cy="27" r="5"/><circle cx="66" cy="27" r="5"/><rect x="29" y="21" width="16" height="12" rx="2" stroke-dasharray="2 3"/></g>
+<g fill="currentColor"><rect x="29" y="3" width="16" height="12" rx="2"/><rect x="29" y="39" width="16" height="12" rx="2"/></g>
+<path d="M33 9h8M33 45h8" stroke="var(--face)"/>
+</svg>
+<div><b>前馈网络（FFN） <span></span></b>选中的专家处理当前 token 的向量。每生成一个新 token，就要走完 61 层。</div></div>
+</div>
 <div class="small"><p>V4-Pro · 8 万入 / 600 出 · 20 请求/秒 · 平均首字 ≤ 400 ms · 第二个 token 后每人每秒至少 1,000 个 token。</p>
 <p>速度和成本均为假设。每组 8 张 GPU，每小时 1 单位。每组 1,536 颗 LPU+，每小时 1.14 单位。<a href="./article/#section-4-12">核对硬件假设 ↗</a></p></div>
 <footer><a href="./article/">阅读全文 <small>· 126–140 分钟</small> →</a>

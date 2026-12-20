@@ -1,6 +1,6 @@
 ---
 layout: none
-title: "LPU+ calculator · Where should the next token run?"
+title: "LPU+ calculator · Which parts of decoding should run on LPU+?"
 date: 2026-12-20 00:00:00 +0800
 permalink: /2026/12/lpu-plus/
 long_read: /2026/12/lpu-plus/article/
@@ -13,7 +13,7 @@ description: "Try three sliders to see when GPUs should run everything, offload 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Try three sliders to see when GPUs should run everything, offload decode or send only the feed-forward layers to LPU+.">
-<title>LPU+ calculator · Where should the next token run? · Will’s Notes</title>
+<title>LPU+ calculator · Which parts of decoding should run on LPU+? · Will’s Notes</title>
 <link rel="canonical" href="https://vvill26.github.io/2026/12/lpu-plus/">
 <link rel="alternate" hreflang="en" href="https://vvill26.github.io/2026/12/lpu-plus/">
 <link rel="alternate" hreflang="zh" href="https://vvill26.github.io/zh/2026/12/lpu-plus/">
@@ -23,27 +23,68 @@ description: "Try three sliders to see when GPUs should run everything, offload 
 <header><a href="/">~/will-notes</a><span>/ lpu+</span>
 <nav><a href="./article/">The article ↗</a><a id="other" href="/zh/2026/12/lpu-plus/" lang="zh">中文</a></nav></header>
 <div class="intro"><div class="eyebrow">LPU+  /  Interactive experiment</div>
-<h1>Where should the next token run?</h1>
-<p>Same model, same chips. Move a slider to see which setup meets the deadlines at the lowest cost.</p></div>
+<h1>Which parts of decoding should run on LPU+?</h1>
+<p>All of them, just the feed-forward layers, or none? Move a slider to compare costs. Tap a row to follow the data.</p></div>
 <div class="board">
 <section class="controls">
 <div class="cap"><h2>Your workload</h2><button id="reset">↺ Reset</button></div>
 <div class="setup"><label for="gap">Time allowed for token two</label><output for="gap" id="v-gap">15 ms</output>
 <input id="gap" type="range" min="1" max="15" step="1" value="15" aria-describedby="g1">
-<div class="hint" id="g1">From the first token to the second<button data-which="gap" data-to="3">Try 3 ms</button></div></div>
+<div class="hint" id="g1">Includes the handoff after token one<button data-which="gap" data-to="3">Try 3 ms</button></div></div>
 <div class="setup"><label for="rtt">Link setup per round trip</label><output for="rtt" id="v-rtt">3 µs</output>
 <input id="rtt" type="range" min="1" max="10" step="0.5" value="3" aria-describedby="g2">
-<div class="hint" id="g2">61 trips for feed-forward layers<button data-which="rtt" data-to="8">Try 8 µs</button></div></div>
+<div class="hint" id="g2">FFN split only · 61 trips per token<button data-which="rtt" data-to="8">Try 8 µs</button></div></div>
 <div class="setup"><label for="hit">Prompt already cached</label><output for="hit" id="v-hit">80%</output>
 <input id="hit" type="range" min="60" max="95" step="1" value="80" aria-describedby="g3">
 <div class="hint" id="g3"><span id="fresh"></span><button data-which="hit" data-to="95">Try 95%</button></div></div>
 </section>
-<section class="results" aria-live="polite" aria-atomic="true">
+<section class="results">
+<div aria-live="polite" aria-atomic="true">
 <div class="cap"><h2>Lowest cost</h2><span>Relative cost / hour</span></div>
 <div class="big"><strong id="choice"></strong><b id="cost"></b></div>
-<p id="explain"></p>
+<p id="explain"></p></div>
+<div id="map" role="group" aria-label="Trace a setup">
+<div class="map-head route">
+<span class="which">Setup</span>
+<span class="prefill">Prefill</span>
+<span class="decode">Decode · 61 layers</span>
+<span class="prompt">Prompt</span>
+<span class="attention">Attention + KV</span>
+<span class="experts">FFN</span>
+<span class="units">Cost</span>
+</div>
 <div id="rows"></div>
+</div>
+<div id="trace" aria-live="polite" aria-atomic="true"><strong id="tracing"></strong> <span id="transfer"></span></div>
 </section></div>
+<div class="guide" id="stages">
+<div class="stage">
+<svg viewBox="0 0 74 54" aria-hidden="true">
+<path d="M8 5h31l9 9v31H8z" fill="var(--face)"/><path d="M39 5v9h9M14 15h17M14 21h25M14 27h15"/>
+<path d="M14 33h8v6h-8zM26 33h6v6h-6zM36 33h7v6h-7z" fill="currentColor"/>
+<path d="M49 26h15l-4-4m4 4-4 4"/><rect x="55" y="34" width="14" height="13" rx="2" fill="currentColor"/>
+</svg>
+<div><b>Prefill <span></span></b>The GPU reads the prompt, builds the KV cache and produces token one.</div></div>
+<div class="stage">
+<svg viewBox="0 0 74 54" aria-hidden="true">
+<path d="M36 27L18 10M36 27H18M36 27L18 44M36 27h13" />
+<g fill="var(--face)"><rect x="4" y="5" width="16" height="10" rx="2"/><rect x="4" y="22" width="16" height="10" rx="2"/><rect x="4" y="39" width="16" height="10" rx="2"/></g>
+<path d="M7 10h10M7 44h10M20 27h26" stroke-width="2.8"/>
+<path d="M4 22h16v10H4z" fill="currentColor"/>
+<circle cx="54" cy="25" r="10" fill="var(--face)"/><path stroke-width="4" d="M61 33l8 8"/>
+<path d="M49 25h10m-5-5v10"/>
+</svg>
+<div><b>Attention <span></span></b>At each layer, attention reads the KV cache to find relevant context.</div></div>
+<div class="stage">
+<svg viewBox="0 0 74 54" aria-hidden="true">
+<path d="M9 27C23 27 19 9 30 9M44 9c13 0 8 18 21 18M9 27c14 0 10 18 21 18M44 45c13 0 8-18 21-18" />
+<path d="M9 27h56" stroke-dasharray="2 4" stroke="var(--sub)"/>
+<g fill="var(--face)"><circle cx="8" cy="27" r="5"/><circle cx="66" cy="27" r="5"/><rect x="29" y="21" width="16" height="12" rx="2" stroke-dasharray="2 3"/></g>
+<g fill="currentColor"><rect x="29" y="3" width="16" height="12" rx="2"/><rect x="29" y="39" width="16" height="12" rx="2"/></g>
+<path d="M33 9h8M33 45h8" stroke="var(--face)"/>
+</svg>
+<div><b>Feed-forward network (FFN) <span></span></b>Selected experts transform the token’s vector. Each decode step runs 61 layers.</div></div>
+</div>
 <div class="small"><p>DeepSeek V4-Pro · 80k in / 600 out · 20 requests/s · mean first token ≤ 400 ms · ≥ 1,000 tokens/s per user after token two.</p>
 <p>Assumed rates and costs. Per group, 8 GPUs cost 1 unit/h, 1,536 LPU+ chips cost 1.14. <a href="./article/#section-4-12">Hardware check ↗</a></p></div>
 <footer><a href="./article/">Read the derivation <small>· 59–73 min</small> →</a>
