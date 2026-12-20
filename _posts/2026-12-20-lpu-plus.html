@@ -28,7 +28,7 @@ description: "Try three sliders to see when GPUs should run everything, offload 
 <div class="board">
 <section class="controls">
 <div class="cap"><h2>Your workload</h2><button id="reset">↺ Reset</button></div>
-<div class="setup"><label for="gap">Time allowed for token two</label><output for="gap" id="v-gap">15 ms</output>
+<div class="setup"><label for="gap">Max gap from token 1 to token 2</label><output for="gap" id="v-gap">15 ms</output>
 <input id="gap" type="range" min="1" max="15" step="1" value="15" aria-describedby="g1">
 <div class="hint" id="g1">Includes the handoff after token one<button data-which="gap" data-to="3">Try 3 ms</button></div></div>
 <div class="setup"><label for="rtt">Link setup per round trip</label><output for="rtt" id="v-rtt">3 µs</output>

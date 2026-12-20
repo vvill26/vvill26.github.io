@@ -28,7 +28,7 @@ description: "动三个滑块，看看是让 GPU 独立算、把解码交给 LPU
 <div class="board">
 <section class="controls">
 <div class="cap"><h2>试着调一调</h2><button id="reset">↺ 重置</button></div>
-<div class="setup"><label for="gap">第一、二个 token 的最大间隔</label><output for="gap" id="v-gap">15 ms</output>
+<div class="setup"><label for="gap">从第 1 个到第 2 个 token 的最大间隔</label><output for="gap" id="v-gap">15 ms</output>
 <input id="gap" type="range" min="1" max="15" step="1" value="15" aria-describedby="g1">
 <div class="hint" id="g1">从第一个 token 算起，包含交接时间<button data-which="gap" data-to="3">试试 3 ms</button></div></div>
 <div class="setup"><label for="rtt">每次往返的启动开销</label><output for="rtt" id="v-rtt">3 µs</output>
