@@ -10,6 +10,23 @@ layout: default
   </div>
 
 {% assign en_posts = site.posts | where: "lang", "en" %}
+  <div class="term-sec"><span class="pr">$</span> cat latest <span class="c"># Latest post / 最新文章</span></div>
+  <div class="term-ls">
+  {% for p in en_posts limit:1 %}
+    {% assign zh_url = '/zh' | append: p.url %}{% assign zh = site.posts | where: "url", zh_url | first %}
+    <div class="e">
+      <div class="d">{{ p.date | date: "%Y-%m-%d" }}</div>
+      <div>
+        <a class="t" href="{{ p.url | relative_url }}">{{ p.title }}</a>
+        {% if zh %}<a class="zt" href="{{ zh.url | relative_url }}">{{ zh.title }}</a>{% endif %}
+        {% if p.long_read %}
+        <div class="c term-pd"><a href="{{ p.long_read | relative_url }}">Full derivation</a>{% if zh.long_read %} · <a href="{{ zh.long_read | relative_url }}">中文长文</a>{% endif %}</div>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+
 {% assign fw_posts = en_posts | where_exp: "p", "p.series contains 'Forensic Will'" | sort: "date" %}
   <div class="term-sec"><span class="pr">$</span> ls series/forensic-will/ <span class="c"># 法医威尔系列</span></div>
   <div class="c term-sd"># Start from what shipped, work back to what its designers thought was scarce.<br># 从已经出货的东西倒推，设计者当初认为什么最稀缺。</div>
@@ -28,9 +45,9 @@ layout: default
   {% endfor %}
   </div>
 
-  <div class="term-sec"><span class="pr">$</span> ls -t posts/</div>
+  <div class="term-sec"><span class="pr">$</span> ls -t posts/ <span class="c"># Earlier posts / 往期文章</span></div>
   <div class="term-ls">
-  {% for p in en_posts %}
+  {% for p in en_posts offset:1 %}
     {% assign zh_url = '/zh' | append: p.url %}{% assign zh = site.posts | where: "url", zh_url | first %}
     <div class="e">
       <div class="d">{{ p.date | date: "%Y-%m-%d" }}</div>
